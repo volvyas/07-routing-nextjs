@@ -4,24 +4,28 @@ import { useEffect, useState } from "react";
 import { keepPreviousData, useQuery } from "@tanstack/react-query";
 import { useDebouncedCallback } from "use-debounce";
 import toast, { Toaster } from "react-hot-toast";
-import { fetchNotes } from "@/lib/api";
+import { fetchNotes, PER_PAGE } from "@/lib/api";
 import NoteList from "@/components/NoteList/NoteList";
 import SearchBox from "@/components/SearchBox/SearchBox";
 import Pagination from "@/components/Pagination/Pagination";
 import Modal from "@/components/Modal/Modal";
 import NoteForm from "@/components/NoteForm/NoteForm";
+import type { NoteTag } from "@/types/note";
 import css from "./NotesPage.module.css";
 
-export const PER_PAGE = 12;
+interface NotesClientProps {
+  tag?: NoteTag;
+}
 
-export default function NotesClient() {
+export default function NotesClient({ tag }: NotesClientProps) {
   const [isModalOpen, setIsModalOpen] = useState(false);
   const [search, setSearch] = useState("");
   const [currentPage, setCurrentPage] = useState(1);
 
   const { data, isError, isSuccess, isFetching } = useQuery({
-    queryKey: ["notes", search, currentPage],
-    queryFn: () => fetchNotes({ page: currentPage, perPage: PER_PAGE, search }),
+    queryKey: ["notes", tag ?? "all", search, currentPage],
+    queryFn: () =>
+      fetchNotes({ page: currentPage, perPage: PER_PAGE, search, tag }),
     placeholderData: keepPreviousData,
     refetchOnMount: false,
   });
