@@ -3,7 +3,7 @@
 import { useEffect, useState } from "react";
 import { keepPreviousData, useQuery } from "@tanstack/react-query";
 import { useDebouncedCallback } from "use-debounce";
-import toast, { Toaster } from "react-hot-toast";
+import toast from "react-hot-toast";
 import { fetchNotes, PER_PAGE } from "@/lib/api";
 import NoteList from "@/components/NoteList/NoteList";
 import SearchBox from "@/components/SearchBox/SearchBox";
@@ -35,13 +35,19 @@ export default function NotesClient({ tag }: NotesClientProps) {
 
   useEffect(() => {
     if (isError) {
-      toast.error("Failed to load notes. Please try again later.");
+      // A fixed id shows the toast once, even when the effect runs twice
+      // (React Strict Mode in development).
+      toast.error("Failed to load notes. Please try again later.", {
+        id: "notes-error",
+      });
     }
   }, [isError]);
 
   useEffect(() => {
     if (isSuccess && data.notes.length === 0) {
-      toast(search ? "No notes match your search." : "You have no notes yet.");
+      toast(search ? "No notes match your search." : "You have no notes yet.", {
+        id: "notes-empty",
+      });
     }
   }, [isSuccess, data, search]);
 
@@ -76,8 +82,6 @@ export default function NotesClient({ tag }: NotesClientProps) {
           <NoteForm onCancel={closeModal} />
         </Modal>
       )}
-
-      <Toaster position="top-right" reverseOrder={false} />
     </div>
   );
 }
