@@ -1,15 +1,32 @@
 "use client";
 
-import { useEffect, type MouseEvent, type ReactNode } from "react";
+import {
+  useEffect,
+  useSyncExternalStore,
+  type MouseEvent,
+  type ReactNode,
+} from "react";
 import { createPortal } from "react-dom";
 import css from "./Modal.module.css";
+import closeCss from "./ModalCloseButton.module.css";
 
 interface ModalProps {
   children: ReactNode;
   onClose: () => void;
 }
 
+// true in the browser, false during server rendering (there is no document there).
+const subscribe = () => () => {};
+const useIsClient = () =>
+  useSyncExternalStore(
+    subscribe,
+    () => true,
+    () => false,
+  );
+
 export default function Modal({ children, onClose }: ModalProps) {
+  const isClient = useIsClient();
+
   useEffect(() => {
     const handleKeyDown = (event: KeyboardEvent) => {
       if (event.key === "Escape") {
@@ -33,6 +50,8 @@ export default function Modal({ children, onClose }: ModalProps) {
     }
   };
 
+  if (!isClient) return null;
+
   return createPortal(
     <div
       className={css.backdrop}
@@ -41,10 +60,15 @@ export default function Modal({ children, onClose }: ModalProps) {
       onClick={handleBackdropClick}
     >
       <div className={css.modal}>
-        {children}
-        <button className={css.closeButton} onClick={onClose}>
-          Close
+        <button
+          type="button"
+          className={closeCss.closeButton}
+          onClick={onClose}
+          aria-label="Close"
+        >
+          &times;
         </button>
+        {children}
       </div>
     </div>,
     document.body,

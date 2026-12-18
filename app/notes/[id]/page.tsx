@@ -1,3 +1,4 @@
+import { Suspense } from "react";
 import {
   dehydrate,
   HydrationBoundary,
@@ -10,7 +11,9 @@ type Props = {
   params: Promise<{ id: string }>;
 };
 
-export default async function NoteDetails({ params }: Props) {
+// Reading params and fetching the note happen inside <Suspense>, so the page
+// shell renders instantly and the note streams in.
+async function NoteDetailsContent({ params }: Props) {
   const { id } = await params;
   const queryClient = new QueryClient();
 
@@ -23,5 +26,13 @@ export default async function NoteDetails({ params }: Props) {
     <HydrationBoundary state={dehydrate(queryClient)}>
       <NoteDetailsClient />
     </HydrationBoundary>
+  );
+}
+
+export default function NoteDetails({ params }: Props) {
+  return (
+    <Suspense fallback={<p>Loading, please wait...</p>}>
+      <NoteDetailsContent params={params} />
+    </Suspense>
   );
 }

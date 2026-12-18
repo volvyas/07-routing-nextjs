@@ -6,6 +6,17 @@ import { fetchNoteById } from "@/lib/api";
 import Modal from "@/components/Modal/Modal";
 import css from "./NotePreview.module.css";
 
+// Shown while the note is loading on the server; can already be closed.
+export function NotePreviewLoading() {
+  const router = useRouter();
+
+  return (
+    <Modal onClose={() => router.back()}>
+      <p>Loading, please wait...</p>
+    </Modal>
+  );
+}
+
 interface NotePreviewClientProps {
   id: string;
 }
